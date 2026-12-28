@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quem perde ganha</title>
+<meta name="claude:search" content="Ranking de um desafio em família de três meses, com grupos de perda de peso e hipertrofia. O organizador registra pesagens e medidas e o placar é calculado. Visual de pista de corrida.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f9;--card:#fff;--ink:#17204a;--mut:#586088;--line:#d5daec;--ac:#3346d3;--perda:#d9482b;--ganho:#08806f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12172f;--card:#1b2242;--ink:#eef0ff;--mut:#a7aed3;--line:#323b66;--ac:#8c9bff;--perda:#ff8467;--ganho:#3fd0b8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12172f;--card:#1b2242;--ink:#eef0ff;--mut:#a7aed3;--line:#323b66;--ac:#8c9bff;--perda:#ff8467;--ganho:#3fd0b8}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 16px 60px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(2.6rem,11vw,4.8rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.5rem;margin:28px 0 12px}
+p{margin:8px 0}.mut{color:var(--mut);font-size:.92rem}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+button{cursor:pointer;font-weight:600}
+button[aria-pressed=true],button.main{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select{width:100%}
+label{display:block;font-size:.85rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+details,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none}
+.top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lane{height:14px;margin-top:8px;border-radius:99px;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 18px)}
+.lane i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.tag{color:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.scroll{overflow-x:auto}
+#msg{font-weight:600;min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Quem perde<br>ganha</h1>
+<p>Desafio A Grande Família Saudável. E quem ganha, ganha também!</p>
+<p class="mut" id="prazo"></p>
+<nav id="nav">
+<button data-v="geral" aria-pressed="true">Ranking geral</button>
+<button data-v="perda">Perda de peso</button>
+<button data-v="ganho">Hipertrofia</button>
+<button data-v="regras">Como pontua</button>
+<button data-v="admin">Atualizar dados</button>
+</nav>
+<p id="msg" role="status">Carregando os dados…</p>
+<section id="rank"></section>
+<section id="regras" hidden></section>
+<section id="admin" hidden>
+<h2>Registrar participante ou pesagem</h2>
+<p class="mut">Depois de salvar, baixe o dados.json e envie ao GitHub. Sem isso, a família não vê a mudança.</p><p><button class="main" id="baixar">Baixar dados.json</button></p>
+<div class="box">
+<label>Participante<select id="quem"></select></label>
+<div class="grid">
+<label>Nome<input id="nome"></label>
+<label>Idade<input id="idade" inputmode="numeric"></label>
+<label>Altura (m)<input id="altura" inputmode="decimal"></label>
+<label>Grupo<select id="grupo"><option value="perda">Perda de peso</option><option value="ganho">Hipertrofia</option></select></label>
+</div>
+<label>Objetivo (opcional)<input id="objetivo"></label>
+<div class="grid"><label>Data da pesagem<input type="date" id="data" value="2026-12-27"></label></div>
+<div class="grid" id="campos"></div>
+<button class="main" id="salvar">Salvar dados</button>
+<button id="apagar" hidden>Remover participante</button>
+</div>
+<h2>Medidas avaliadas</h2>
+<div class="box"><div id="medidas"></div>
+<div class="grid"><input id="novaM" placeholder="Ex.: Panturrilha (cm)" aria-label="Nova medida">
+<select id="novaD" aria-label="Como a medida conta"><option value="a">Perda: diminuir. Hipertrofia: aumentar</option><option value="d">Os dois grupos: diminuir</option></select>
+<button id="addM">Adicionar medida</button></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PADRAO=[{id:'braco',nome:'Braço (cm)',d:'a'},{id:'cintura',nome:'Abdômen (cm)',d:'d'},{id:'coxa',nome:'Coxa (cm)',d:'a'},{id:'gluteo',nome:'Glúteos (cm)',d:'a'}];
+const META={perda:{peso:8,med:5},ganho:{peso:3,med:3}};
+let db=null,pessoas=[],medidas=PADRAO,view='geral',pronto={p:false,c:false};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:null};
+const br=d=>d.split('-').reverse().join('/');
+const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const dias=Math.ceil((new Date(2027,2,28)-new Date())/864e5);
+$('prazo').textContent='Pesagem inicial em 27/12/2026. Final em 28/03/2027'+(dias>0?`, faltam ${dias} dias.`:'.');
+
+function calc(x){
+  const datas=Object.keys(x.p||{}).sort(),g=x.grupo;
+  const serie=k=>datas.filter(d=>x.p[d][k]!=null).map(d=>x.p[d][k]);
+  const pontos=(k,sinal,meta)=>{const s=serie(k);if(s.length<2)return null;
+    return Math.min(150,(s.at(-1)-s[0])/s[0]*100*sinal/meta*100)};
+  const peso=pontos('peso',g==='perda'?-1:1,META[g].peso);
+  const ms=medidas.map(m=>pontos(m.id,m.d==='d'||g==='perda'?-1:1,META[g].med)).filter(v=>v!=null);
+  const med=ms.length?ms.reduce((a,b)=>a+b)/ms.length:null;
+  const partes=[peso,med].filter(v=>v!=null);
+  return {peso,med,datas,total:partes.length?partes.reduce((a,b)=>a+b)/partes.length:null};
+}
+
+function render(){
+  $('rank').hidden=view==='regras'||view==='admin';
+  $('regras').hidden=view!=='regras';$('admin').hidden=view!=='admin';
+  const abertos=[...document.querySelectorAll('#rank details[open]')].map(e=>e.dataset.id);
+  const l=pessoas.filter(x=>view==='geral'||x.grupo===view).map(x=>({...x,r:calc(x)}))
+    .sort((a,b)=>(b.r.total??-1e9)-(a.r.total??-1e9)||a.nome.localeCompare(b.nome));
+  const max=Math.max(100,...l.map(x=>x.r.total||0));let pos=0;
+  $('rank').innerHTML=l.length?l.map(x=>{const t=x.r.total;
+    const lugar=t==null?'Aguardando nova pesagem':`${++pos}º lugar, ${fmt(t)} pontos`;
+    const cols=[{id:'peso',nome:'Peso (kg)'},...medidas];
+    return `<details data-id="${esc(x.id)}" style="--c:var(--${x.grupo==='ganho'?'ganho':'perda'})"${abertos.includes(x.id)?' open':''}>
+<summary><div class="top"><span>${esc(x.nome)}</span><span>${lugar}</span></div>
+<div class="lane"><i style="width:${Math.max(0,t||0)/max*100}%"></i></div></summary>
+<p class="mut"><b class="tag">${x.grupo==='ganho'?'Hipertrofia':'Perda de peso'}</b>${x.idade?', '+esc(x.idade)+' anos':''}${x.altura?', '+esc(fmt(x.altura))+' m':''}</p>
+${x.objetivo?`<p>Objetivo: ${esc(x.objetivo)}</p>`:''}
+<div class="scroll"><table><tr><th>Data</th>${cols.map(c=>`<th>${esc(c.nome)}</th>`).join('')}</tr>
+${x.r.datas.map(d=>`<tr><td>${esc(br(d))}</td>${cols.map(c=>`<td>${x.p[d][c.id]!=null?esc(fmt(+x.p[d][c.id])):'-'}</td>`).join('')}</tr>`).join('')}</table></div></details>`}).join('')
+   :(pronto.p?'<div class="box">Ninguém neste ranking ainda. Cadastre em “Atualizar dados”.</div>':'');
+  $('regras').innerHTML=`<h2>Como pontua</h2><div class="box">
+<p>Cada pessoa é comparada com ela mesma, em porcentagem, da primeira à última pesagem.</p>
+<p><b>100 pontos = meta de 3 meses.</b> Perda de peso: ${META.perda.peso}% a menos no peso e ${META.perda.med}% nas medidas. Hipertrofia: ${META.ganho.peso}% a mais no peso e ${META.ganho.med}% nas medidas. A meta da hipertrofia é menor porque ganhar músculo é mais lento.</p>
+<p>A nota é metade peso e metade a média das medidas. Andar na direção contrária tira pontos. Cada parte vale no máximo 150, para ninguém precisar exagerar.</p>
+<p>O campeão é quem tiver mais pontos no ranking geral.</p></div>
+<p class="mut">Saúde em primeiro lugar: nada de dieta radical ou desidratação para a pesagem. Crianças, gestantes e quem tem problema de saúde devem falar com um médico antes, e crianças não precisam competir por peso.</p>`;
+}
+
+function formulario(){
+  const x=pessoas.find(p=>p.id===$('quem').value),reg=x?.p?.[$('data').value]||{};
+  for(const k of ['nome','idade','altura','objetivo'])$(k).value=x?.[k]??'';
+  $('grupo').value=x?.grupo||'perda';
+  $('campos').innerHTML=[{id:'peso',nome:'Peso (kg)'},...medidas].map(m=>`<label>${esc(m.nome)}<input data-m="${esc(m.id)}" inputmode="decimal" value="${esc(reg[m.id]??'')}"></label>`).join('');
+  $('apagar').hidden=!x;$('apagar').textContent='Remover participante';
+}
+function listas(){
+  const atual=$('quem').value;
+  $('quem').innerHTML='<option value="">Novo participante</option>'+pessoas.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+  $('quem').value=pessoas.some(p=>p.id===atual)?atual:'';
+  $('medidas').innerHTML=medidas.map(m=>`<p class="top"><span>${esc(m.nome)}</span><button data-r="${esc(m.id)}">Remover</button></p>`).join('');
+}
+async function gravar(fn,ok){
+  if(!db||!pronto.p||!pronto.c){$('msg').textContent='Os dados ainda não carregaram, então nada foi salvo.';return false}
+  try{await fn();sujo=true;listas();render();$('msg').textContent=ok+' Falta baixar o dados.json e enviar ao GitHub.';return true}
+  catch(e){$('msg').textContent='Não foi possível salvar. Tente de novo.';return false}
+}
+$('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;
+  for(const b of $('nav').children)b.setAttribute('aria-pressed',b===e.target);render()};
+$('quem').onchange=$('data').onchange=()=>{
+  if(!$('quem').value){const n=$('nome').value;if(n)return}formulario()};
+$('quem').addEventListener('change',formulario);
+$('salvar').onclick=async()=>{
+  const nome=$('nome').value.trim(),data=$('data').value;
+  if(!nome||!data){$('msg').textContent='Preencha o nome e a data.';return}
+  const id=$('quem').value||'p'+Date.now().toString(36);
+  const x=pessoas.find(p=>p.id===id),p={...(x?.p||{})},reg={...(p[data]||{})};
+  for(const i of $('campos').querySelectorAll('input')){const v=num(i.value);if(v)reg[i.dataset.m]=v;else delete reg[i.dataset.m]}
+  if(Object.keys(reg).length)p[data]=reg;else delete p[data];
+  const doc={nome,idade:$('idade').value.trim(),altura:num($('altura').value),grupo:$('grupo').value,objetivo:$('objetivo').value.trim(),p};
+  if(await gravar(()=>db.collection('participantes').doc(id).set(doc),'Dados de '+nome+' salvos.')){$('quem').value='';formulario()}
+};
+$('apagar').onclick=async()=>{const b=$('apagar'),id=$('quem').value;
+  if(b.textContent!=='Confirmar remoção'){b.textContent='Confirmar remoção';return}
+  if(await gravar(()=>db.collection('participantes').doc(id).delete(),'Participante removido.')){$('quem').value='';formulario()}};
+const salvarMedidas=(lista,ok)=>gravar(()=>db.doc('config/geral').set({medidas:lista}),ok);
+$('addM').onclick=async()=>{const n=$('novaM').value.trim();if(!n)return;
+  if(await salvarMedidas([...medidas,{id:'m'+Date.now().toString(36),nome:n,d:$('novaD').value}],'Medida adicionada.'))$('novaM').value=''};
+$('medidas').onclick=e=>{const b=e.target,id=b.dataset.r;if(!id)return;
+  if(b.textContent!=='Confirmar remoção'){b.textContent='Confirmar remoção';return}
+  salvarMedidas(medidas.filter(m=>m.id!==id),'Medida removida.')};
+
+let sujo=false;
+db={collection:()=>({doc:id=>({set:async d=>{pessoas=[...pessoas.filter(p=>p.id!==id),{...d,id}]},delete:async()=>{pessoas=pessoas.filter(p=>p.id!==id)}})}),
+  doc:()=>({set:async d=>{medidas=d.medidas}})};
+$('baixar').onclick=()=>{
+  if(!pronto.p){$('msg').textContent='Os dados não carregaram. Recarregue a página antes de baixar.';return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({medidas,pessoas},null,1)],{type:'application/json'}));
+  a.download='dados.json';a.click();sujo=false};
+onbeforeunload=e=>{if(sujo)e.preventDefault()};
+listas();formulario();render();
+(async()=>{
+  try{
+    const r=await fetch('dados.json',{cache:'no-store'});
+    if(r.ok){const d=await r.json();pessoas=d.pessoas||[];medidas=d.medidas||PADRAO}
+    else if(r.status!==404)throw 0;
+    pronto={p:true,c:true};$('msg').textContent='';listas();formulario();render();
+  }catch(e){$('msg').textContent='Não consegui carregar os dados. Abra pelo link do GitHub Pages e recarregue.'}
+})();
+</script>
+</body>
+</html>
