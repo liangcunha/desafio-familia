@@ -58,7 +58,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const META={perda:{peso:8,med:5},ganho:{peso:3,med:3}};
 // Cole aqui o link CSV da planilha publicada:
-const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRut_RM7RpVLyhPTQgjFXeekVIE982JZRX7_7HRaqfZc04czQRJkGP9M-quaeYy2lkQ6osjcBguhqzL/pubhtml';
+const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRut_RM7RpVLyhPTQgjFXeekVIE982JZRX7_7HRaqfZc04czQRJkGP9M-quaeYy2lkQ6osjcBguhqzL/pub?gid=305539341&single=true&output=csv';
 let pessoas=[],medidas=[],view='geral',pronto={p:false};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:null};
 const br=d=>d.split('-').reverse().join('/');
