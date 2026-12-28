@@ -49,6 +49,9 @@ summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
 .lane{height:18px;border-radius:2px;transform:skewX(-20deg);background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 14px)}
 .lane i{border-radius:0;box-shadow:0 0 14px var(--c)}
 #form{padding:0;overflow:hidden;background:#fff;color:#111}
+.sug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sug div{background:var(--bg);border:1px solid var(--c);border-radius:4px;padding:10px 12px}
+.sug small{display:block;color:var(--mut)}.sug b{font:800 1.6rem 'Barlow Condensed',sans-serif;color:var(--c)}
 </style>
 </head>
 <body>
@@ -61,11 +64,26 @@ summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
 <button data-v="perda">Perda de peso</button>
 <button data-v="ganho">Hipertrofia</button>
 <button data-v="regras">Como pontua</button>
+<button data-v="dicas">Dicas</button>
 <button data-v="enviar">Enviar medidas</button>
 </nav>
 <p id="msg" role="status">Carregando os dados…</p>
 <section id="rank"></section>
 <section id="regras" hidden></section>
+<section id="dicas" hidden><h2>Para todo mundo</h2>
+<div class="box"><b>Sono de 7 a 9 horas.</b> Ajuda na recuperação e nos hormônios de fome e saciedade.</div>
+<div class="box"><b>Meça além da balança.</b> No começo o peso pode mudar pouco. Acompanhe fotos, medidas, força no treino e disposição.</div>
+<div class="box"><b>Jantar mais cedo e leve.</b> Tente fazer a última refeição pesada 2 a 3 horas antes de dormir. O que mais pesa é o total do dia, não o relógio.</div>
+<div class="box"><b>Caminhe pelo menos 30 minutos por dia</b> e faça exercícios de força 2 vezes ou mais por semana.</div>
+<div class="box"><b>Proteína em todas as refeições:</b> ovos, frango, peixe, carne magra, leite, iogurte, feijão.</div>
+<div class="box"><b>Prato colorido.</b> Mais verduras e frutas; menos refrigerante, fritura e bebida alcoólica.</div>
+<div class="box"><b>Pese e meça sempre igual:</b> de manhã, em jejum, depois de ir ao banheiro, com a mesma balança e fita.</div>
+<h2>Foco em hipertrofia</h2>
+<div class="box" style="--c:var(--ganho)"><b>Aumente o desafio aos poucos:</b> mais carga ou repetições, mantendo a boa execução.</div>
+<div class="box" style="--c:var(--ganho)"><b>Treine cada grupo muscular 2 vezes por semana</b> e dê cerca de 48 horas de descanso a ele.</div>
+<div class="box" style="--c:var(--ganho)"><b>Coma um pouco mais do que gasta</b> e mire em 1,6 a 2,2 g de proteína por kg.</div>
+<div class="box" style="--c:var(--ganho)"><b>Creatina (3 a 5 g por dia)</b> tem bons estudos, mas é opcional. Quem tem problema nos rins deve consultar um médico antes.</div>
+<p class="mut">Dicas gerais, que não substituem médico ou nutricionista.</p></section>
 <section id="enviar" hidden><h2>Enviar medidas</h2><p class="mut">Envie uma vez por pesagem. Para corrigir, fale com o organizador. O ranking pode levar alguns minutos para atualizar.</p><div id="form" class="box">O formulário ainda não foi configurado.</div></section>
 </main>
 <script>
@@ -95,9 +113,17 @@ function calc(x){
   return {peso,med,datas,total:partes.length?partes.reduce((a,b)=>a+b)/partes.length:null};
 }
 
+function sugestao(x,datas){
+  const peso=datas.map(d=>x.p[d].peso).filter(Boolean).at(-1);
+  if(!peso||(parseInt(x.idade)<18))return '';
+  const h=x.altura>3?x.altura/100:x.altura;
+  const ref=h&&peso/(h*h)>=30?25*h*h:peso;
+  const [a,b]=x.grupo==='ganho'?[1.6,2.2]:[1.2,1.6];
+  return `<div class="sug"><div><small>💧 Água por dia</small><b>${fmt(Math.min(4,peso*.035))} L</b></div><div><small>🍗 Proteína por dia</small><b>${Math.round(ref*a)} a ${Math.round(ref*b)} g</b></div></div><p class="mut">Estimativa geral. Quem tem doença nos rins ou no coração, ou está grávida ou amamentando, deve seguir a orientação médica.</p>`;
+}
 function render(){
-  $('rank').hidden=view==='regras'||view==='enviar';
-  $('regras').hidden=view!=='regras';$('enviar').hidden=view!=='enviar';
+  $('rank').hidden=view==='regras'||view==='enviar'||view==='dicas';
+  $('regras').hidden=view!=='regras';$('enviar').hidden=view!=='enviar';$('dicas').hidden=view!=='dicas';
   const abertos=[...document.querySelectorAll('#rank details[open]')].map(e=>e.dataset.id);
   const l=pessoas.filter(x=>view==='geral'||x.grupo===view).map(x=>({...x,r:calc(x)}))
     .sort((a,b)=>(b.r.total??-1e9)-(a.r.total??-1e9)||a.nome.localeCompare(b.nome));
@@ -108,8 +134,9 @@ function render(){
     return `<details data-id="${esc(x.id)}" style="--c:var(--${x.grupo==='ganho'?'ganho':'perda'})"${abertos.includes(x.id)?' open':''}>
 <summary><div class="top"><span>${esc(x.nome)}</span><span>${lugar}</span></div>
 <div class="lane"><i style="width:${Math.max(0,t||0)/max*100}%"></i></div></summary>
-<p class="mut"><b class="tag">${x.grupo==='ganho'?'Hipertrofia':'Perda de peso'}</b>${x.idade?', '+esc(x.idade)+' anos':''}${x.altura?', '+esc(fmt(x.altura))+' m':''}</p>
+<p class="mut"><b class="tag">${x.grupo==='ganho'?'Hipertrofia':'Perda de peso'}</b>${x.genero?', '+esc(x.genero):''}${x.idade?', '+esc(x.idade)+' anos':''}${x.altura?', '+esc(fmt(x.altura))+' m':''}</p>
 ${x.objetivo?`<p>Objetivo: ${esc(x.objetivo)}</p>`:''}
+${sugestao(x,x.r.datas)}
 <div class="scroll"><table><tr><th>Data</th>${cols.map(c=>`<th>${esc(c.nome)}</th>`).join('')}</tr>
 ${x.r.datas.map(d=>`<tr><td>${esc(br(d))}</td>${cols.map(c=>`<td>${x.p[d][c.id]!=null?esc(fmt(+x.p[d][c.id])):'-'}</td>`).join('')}</tr>`).join('')}</table></div></details>`}).join('')
    :(pronto.p?'<div class="box">Ninguém neste ranking ainda. Preencha a planilha.</div>':'');
@@ -137,7 +164,7 @@ const simples=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowe
 const iso=v=>{const m=v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
 function montar(texto){
   const [cab,...linhas]=lerCSV(texto),chaves=cab.map(simples);
-  const fixas=['nome','grupo','idade','altura','objetivo','data'];
+  const fixas=['nome','grupo','idade','altura','objetivo','data','genero','sexo'];
   medidas=cab.map((nome,i)=>({id:chaves[i],nome:nome.trim(),d:/abdom|cintura|\(-\)/.test(chaves[i])?'d':'a'}))
     .filter(m=>m.id&&!fixas.includes(m.id)&&!/^(carimbo|timestamp|endereco|e-?mail)/.test(m.id)&&!m.id.startsWith('peso'));
   const ip=chaves.findIndex(k=>k.startsWith('peso')),mapa={};let ignoradas=0;
@@ -146,6 +173,7 @@ function montar(texto){
     const data=iso(v('data'));if(!data){ignoradas++;continue}
     const x=mapa[simples(nome)]||={id:simples(nome),nome,grupo:'perda',p:{}};
     if(v('grupo')&&!x.temGrupo&&(x.temGrupo=true))x.grupo=/hiper|ganh/.test(simples(v('grupo')))?'ganho':'perda';
+    if(v('genero')||v('sexo'))x.genero||=v('genero')||v('sexo');
     for(const k of ['idade','objetivo'])if(v(k))x[k]||=v(k);
     if(num(v('altura')))x.altura||=num(v('altura'));
     const reg=x.p[data]||={};
