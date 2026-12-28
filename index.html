@@ -48,41 +48,18 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <button data-v="perda">Perda de peso</button>
 <button data-v="ganho">Hipertrofia</button>
 <button data-v="regras">Como pontua</button>
-<button data-v="admin">Atualizar dados</button>
 </nav>
 <p id="msg" role="status">Carregando os dados…</p>
 <section id="rank"></section>
 <section id="regras" hidden></section>
-<section id="admin" hidden>
-<h2>Registrar participante ou pesagem</h2>
-<p class="mut">Depois de salvar, baixe o dados.json e envie ao GitHub. Sem isso, a família não vê a mudança.</p><p><button class="main" id="baixar">Baixar dados.json</button></p>
-<div class="box">
-<label>Participante<select id="quem"></select></label>
-<div class="grid">
-<label>Nome<input id="nome"></label>
-<label>Idade<input id="idade" inputmode="numeric"></label>
-<label>Altura (m)<input id="altura" inputmode="decimal"></label>
-<label>Grupo<select id="grupo"><option value="perda">Perda de peso</option><option value="ganho">Hipertrofia</option></select></label>
-</div>
-<label>Objetivo (opcional)<input id="objetivo"></label>
-<div class="grid"><label>Data da pesagem<input type="date" id="data" value="2026-12-27"></label></div>
-<div class="grid" id="campos"></div>
-<button class="main" id="salvar">Salvar dados</button>
-<button id="apagar" hidden>Remover participante</button>
-</div>
-<h2>Medidas avaliadas</h2>
-<div class="box"><div id="medidas"></div>
-<div class="grid"><input id="novaM" placeholder="Ex.: Panturrilha (cm)" aria-label="Nova medida">
-<select id="novaD" aria-label="Como a medida conta"><option value="a">Perda: diminuir. Hipertrofia: aumentar</option><option value="d">Os dois grupos: diminuir</option></select>
-<button id="addM">Adicionar medida</button></div></div>
-</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const PADRAO=[{id:'braco',nome:'Braço (cm)',d:'a'},{id:'cintura',nome:'Abdômen (cm)',d:'d'},{id:'coxa',nome:'Coxa (cm)',d:'a'},{id:'gluteo',nome:'Glúteos (cm)',d:'a'}];
 const META={perda:{peso:8,med:5},ganho:{peso:3,med:3}};
-let db=null,pessoas=[],medidas=PADRAO,view='geral',pronto={p:false,c:false};
+// Cole aqui o link CSV da planilha publicada:
+const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRut_RM7RpVLyhPTQgjFXeekVIE982JZRX7_7HRaqfZc04czQRJkGP9M-quaeYy2lkQ6osjcBguhqzL/pubhtml';
+let pessoas=[],medidas=[],view='geral',pronto={p:false};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:null};
 const br=d=>d.split('-').reverse().join('/');
 const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
@@ -102,8 +79,8 @@ function calc(x){
 }
 
 function render(){
-  $('rank').hidden=view==='regras'||view==='admin';
-  $('regras').hidden=view!=='regras';$('admin').hidden=view!=='admin';
+  $('rank').hidden=view==='regras';
+  $('regras').hidden=view!=='regras';
   const abertos=[...document.querySelectorAll('#rank details[open]')].map(e=>e.dataset.id);
   const l=pessoas.filter(x=>view==='geral'||x.grupo===view).map(x=>({...x,r:calc(x)}))
     .sort((a,b)=>(b.r.total??-1e9)-(a.r.total??-1e9)||a.nome.localeCompare(b.nome));
@@ -118,7 +95,7 @@ function render(){
 ${x.objetivo?`<p>Objetivo: ${esc(x.objetivo)}</p>`:''}
 <div class="scroll"><table><tr><th>Data</th>${cols.map(c=>`<th>${esc(c.nome)}</th>`).join('')}</tr>
 ${x.r.datas.map(d=>`<tr><td>${esc(br(d))}</td>${cols.map(c=>`<td>${x.p[d][c.id]!=null?esc(fmt(+x.p[d][c.id])):'-'}</td>`).join('')}</tr>`).join('')}</table></div></details>`}).join('')
-   :(pronto.p?'<div class="box">Ninguém neste ranking ainda. Cadastre em “Atualizar dados”.</div>':'');
+   :(pronto.p?'<div class="box">Ninguém neste ranking ainda. Preencha a planilha.</div>':'');
   $('regras').innerHTML=`<h2>Como pontua</h2><div class="box">
 <p>Cada pessoa é comparada com ela mesma, em porcentagem, da primeira à última pesagem.</p>
 <p><b>100 pontos = meta de 3 meses.</b> Perda de peso: ${META.perda.peso}% a menos no peso e ${META.perda.med}% nas medidas. Hipertrofia: ${META.ganho.peso}% a mais no peso e ${META.ganho.med}% nas medidas. A meta da hipertrofia é menor porque ganhar músculo é mais lento.</p>
@@ -127,66 +104,47 @@ ${x.r.datas.map(d=>`<tr><td>${esc(br(d))}</td>${cols.map(c=>`<td>${x.p[d][c.id]!
 <p class="mut">Saúde em primeiro lugar: nada de dieta radical ou desidratação para a pesagem. Crianças, gestantes e quem tem problema de saúde devem falar com um médico antes, e crianças não precisam competir por peso.</p>`;
 }
 
-function formulario(){
-  const x=pessoas.find(p=>p.id===$('quem').value),reg=x?.p?.[$('data').value]||{};
-  for(const k of ['nome','idade','altura','objetivo'])$(k).value=x?.[k]??'';
-  $('grupo').value=x?.grupo||'perda';
-  $('campos').innerHTML=[{id:'peso',nome:'Peso (kg)'},...medidas].map(m=>`<label>${esc(m.nome)}<input data-m="${esc(m.id)}" inputmode="decimal" value="${esc(reg[m.id]??'')}"></label>`).join('');
-  $('apagar').hidden=!x;$('apagar').textContent='Remover participante';
-}
-function listas(){
-  const atual=$('quem').value;
-  $('quem').innerHTML='<option value="">Novo participante</option>'+pessoas.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
-  $('quem').value=pessoas.some(p=>p.id===atual)?atual:'';
-  $('medidas').innerHTML=medidas.map(m=>`<p class="top"><span>${esc(m.nome)}</span><button data-r="${esc(m.id)}">Remover</button></p>`).join('');
-}
-async function gravar(fn,ok){
-  if(!db||!pronto.p||!pronto.c){$('msg').textContent='Os dados ainda não carregaram, então nada foi salvo.';return false}
-  try{await fn();sujo=true;listas();render();$('msg').textContent=ok+' Falta baixar o dados.json e enviar ao GitHub.';return true}
-  catch(e){$('msg').textContent='Não foi possível salvar. Tente de novo.';return false}
-}
 $('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;
   for(const b of $('nav').children)b.setAttribute('aria-pressed',b===e.target);render()};
-$('quem').onchange=$('data').onchange=()=>{
-  if(!$('quem').value){const n=$('nome').value;if(n)return}formulario()};
-$('quem').addEventListener('change',formulario);
-$('salvar').onclick=async()=>{
-  const nome=$('nome').value.trim(),data=$('data').value;
-  if(!nome||!data){$('msg').textContent='Preencha o nome e a data.';return}
-  const id=$('quem').value||'p'+Date.now().toString(36);
-  const x=pessoas.find(p=>p.id===id),p={...(x?.p||{})},reg={...(p[data]||{})};
-  for(const i of $('campos').querySelectorAll('input')){const v=num(i.value);if(v)reg[i.dataset.m]=v;else delete reg[i.dataset.m]}
-  if(Object.keys(reg).length)p[data]=reg;else delete p[data];
-  const doc={nome,idade:$('idade').value.trim(),altura:num($('altura').value),grupo:$('grupo').value,objetivo:$('objetivo').value.trim(),p};
-  if(await gravar(()=>db.collection('participantes').doc(id).set(doc),'Dados de '+nome+' salvos.')){$('quem').value='';formulario()}
-};
-$('apagar').onclick=async()=>{const b=$('apagar'),id=$('quem').value;
-  if(b.textContent!=='Confirmar remoção'){b.textContent='Confirmar remoção';return}
-  if(await gravar(()=>db.collection('participantes').doc(id).delete(),'Participante removido.')){$('quem').value='';formulario()}};
-const salvarMedidas=(lista,ok)=>gravar(()=>db.doc('config/geral').set({medidas:lista}),ok);
-$('addM').onclick=async()=>{const n=$('novaM').value.trim();if(!n)return;
-  if(await salvarMedidas([...medidas,{id:'m'+Date.now().toString(36),nome:n,d:$('novaD').value}],'Medida adicionada.'))$('novaM').value=''};
-$('medidas').onclick=e=>{const b=e.target,id=b.dataset.r;if(!id)return;
-  if(b.textContent!=='Confirmar remoção'){b.textContent='Confirmar remoção';return}
-  salvarMedidas(medidas.filter(m=>m.id!==id),'Medida removida.')};
-
-let sujo=false;
-db={collection:()=>({doc:id=>({set:async d=>{pessoas=[...pessoas.filter(p=>p.id!==id),{...d,id}]},delete:async()=>{pessoas=pessoas.filter(p=>p.id!==id)}})}),
-  doc:()=>({set:async d=>{medidas=d.medidas}})};
-$('baixar').onclick=()=>{
-  if(!pronto.p){$('msg').textContent='Os dados não carregaram. Recarregue a página antes de baixar.';return}
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({medidas,pessoas},null,1)],{type:'application/json'}));
-  a.download='dados.json';a.click();sujo=false};
-onbeforeunload=e=>{if(sujo)e.preventDefault()};
-listas();formulario();render();
+function lerCSV(t){
+  const linhas=[];let l=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const h=t[i];
+    if(q){if(h!=='"')c+=h;else if(t[i+1]==='"'){c+='"';i++}else q=false}
+    else if(h==='"')q=true;
+    else if(h===','){l.push(c);c=''}
+    else if(h==='\n'){l.push(c);linhas.push(l);l=[];c=''}
+    else if(h!=='\r')c+=h}
+  l.push(c);linhas.push(l);return linhas;
+}
+const simples=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const iso=v=>{const m=v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:null};
+function montar(texto){
+  const [cab,...linhas]=lerCSV(texto),chaves=cab.map(simples);
+  const fixas=['nome','grupo','idade','altura','objetivo','data'];
+  medidas=cab.map((nome,i)=>({id:chaves[i],nome:nome.trim(),d:/abdom|cintura|\(-\)/.test(chaves[i])?'d':'a'}))
+    .filter(m=>m.id&&!fixas.includes(m.id)&&!m.id.startsWith('peso'));
+  const ip=chaves.findIndex(k=>k.startsWith('peso')),mapa={};let ignoradas=0;
+  for(const l of linhas){
+    const v=k=>(l[chaves.indexOf(k)]||'').trim(),nome=v('nome');if(!nome)continue;
+    const data=iso(v('data'));if(!data){ignoradas++;continue}
+    const x=mapa[simples(nome)]||={id:simples(nome),nome,grupo:'perda',p:{}};
+    if(v('grupo'))x.grupo=/hiper|ganh/.test(simples(v('grupo')))?'ganho':'perda';
+    for(const k of ['idade','objetivo'])if(v(k))x[k]=v(k);
+    if(num(v('altura')))x.altura=num(v('altura'));
+    const reg=x.p[data]||={};
+    if(num(l[ip]||''))reg.peso=num(l[ip]);
+    for(const m of medidas){const n=num(v(m.id));if(n)reg[m.id]=n}
+  }
+  pessoas=Object.values(mapa);return ignoradas;
+}
+render();
 (async()=>{
+  if(!CSV_URL){$('msg').textContent='Falta colocar o link da planilha no index.html.';return}
   try{
-    const r=await fetch('dados.json',{cache:'no-store'});
-    if(r.ok){const d=await r.json();pessoas=d.pessoas||[];medidas=d.medidas||PADRAO}
-    else if(r.status!==404)throw 0;
-    pronto={p:true,c:true};$('msg').textContent='';listas();formulario();render();
-  }catch(e){$('msg').textContent='Não consegui carregar os dados. Abra pelo link do GitHub Pages e recarregue.'}
+    const r=await fetch(CSV_URL,{cache:'no-store'});if(!r.ok)throw 0;
+    const n=montar(await r.text());pronto.p=true;
+    $('msg').textContent=n?n+' linha(s) da planilha sem data válida (use dd/mm/aaaa).':'';render();
+  }catch(e){$('msg').textContent='Não consegui ler a planilha. Confira o link publicado e recarregue.'}
 })();
 </script>
 </body>
