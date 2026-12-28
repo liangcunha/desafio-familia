@@ -49,7 +49,7 @@ summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
 .lane{height:18px;border-radius:2px;transform:skewX(-20deg);background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 14px)}
 .lane i{border-radius:0;box-shadow:0 0 14px var(--c)}
 #form{padding:0;overflow:hidden;background:#fff;color:#111}
-.sug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sug{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .sug div{background:var(--bg);border:1px solid var(--c);border-radius:4px;padding:10px 12px}
 .sug small{display:block;color:var(--mut)}.sug b{font:800 1.6rem 'Barlow Condensed',sans-serif;color:var(--c)}
 </style>
@@ -119,7 +119,11 @@ function sugestao(x,datas){
   const h=x.altura>3?x.altura/100:x.altura;
   const ref=h&&peso/(h*h)>=30?25*h*h:peso;
   const [a,b]=x.grupo==='ganho'?[1.6,2.2]:[1.2,1.6];
-  return `<div class="sug"><div><small>💧 Água por dia</small><b>${fmt(Math.min(4,peso*.035))} L</b></div><div><small>🍗 Proteína por dia</small><b>${Math.round(ref*a)} a ${Math.round(ref*b)} g</b></div></div><p class="mut">Estimativa geral. Quem tem doença nos rins ou no coração, ou está grávida ou amamentando, deve seguir a orientação médica.</p>`;
+  const g=(x.genero||'').trim().toLowerCase(),idade=parseInt(x.idade);
+  const sx=/^(masc|homem|m$)/.test(g)?5:/^(fem|mulher|f$)/.test(g)?-161:null;
+  const tmb=sx!=null&&h&&idade?Math.round((10*peso+625*h-5*idade+sx)/10)*10:null;
+  const basal=`<div><small>🔥 Metabolismo basal</small><b>${tmb?tmb.toLocaleString('pt-BR')+' kcal':'-'}</b>${tmb?'':'<small>Falta gênero, idade ou altura</small>'}</div>`;
+  return `<div class="sug"><div><small>💧 Água por dia</small><b>${fmt(Math.min(4,peso*.035))} L</b></div><div><small>🍗 Proteína por dia</small><b>${Math.round(ref*a)} a ${Math.round(ref*b)} g</b></div>${basal}</div><p class="mut">O metabolismo basal é o gasto em repouso, não uma meta de dieta. Estimativa geral. Quem tem doença nos rins ou no coração, ou está grávida ou amamentando, deve seguir a orientação médica.</p>`;
 }
 function render(){
   $('rank').hidden=view==='regras'||view==='enviar'||view==='dicas';
