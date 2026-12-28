@@ -141,7 +141,7 @@ function montar(texto){
   }
   pessoas=Object.values(mapa);return ignoradas;
 }
-if(FORM_URL){const f=document.createElement('iframe');f.src=FORM_URL;f.title='Enviar medidas';f.style.cssText='width:100%;height:1400px;border:0';$('form').replaceChildren(f)}
+if(FORM_URL){const f=document.createElement('iframe');f.src="https://forms.gle/Ydi5HS5AvNCMGQoU8";f.title='Enviar medidas';f.style.cssText='width:100%;height:1400px;border:0';$('form').replaceChildren(f)}
 render();
 (async()=>{
   if(!CSV_URL){$('msg').textContent='Falta colocar o link da planilha no index.html.';return}
