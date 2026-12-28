@@ -48,16 +48,20 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <button data-v="perda">Perda de peso</button>
 <button data-v="ganho">Hipertrofia</button>
 <button data-v="regras">Como pontua</button>
+<button data-v="enviar">Enviar medidas</button>
 </nav>
 <p id="msg" role="status">Carregando os dados…</p>
 <section id="rank"></section>
 <section id="regras" hidden></section>
+<section id="enviar" hidden><h2>Enviar medidas</h2><p class="mut">Envie uma vez por pesagem. Para corrigir, fale com o organizador. O ranking pode levar alguns minutos para atualizar.</p><div id="form" class="box">O formulário ainda não foi configurado.</div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const META={perda:{peso:8,med:5},ganho:{peso:3,med:3}};
 // Cole aqui o link CSV da planilha publicada:
+// Cole aqui o link do formulário (o que vem no código de incorporar, com embedded=true):
+const FORM_URL='';
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRut_RM7RpVLyhPTQgjFXeekVIE982JZRX7_7HRaqfZc04czQRJkGP9M-quaeYy2lkQ6osjcBguhqzL/pub?gid=305539341&single=true&output=csv';
 let pessoas=[],medidas=[],view='geral',pronto={p:false};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:null};
@@ -79,8 +83,8 @@ function calc(x){
 }
 
 function render(){
-  $('rank').hidden=view==='regras';
-  $('regras').hidden=view!=='regras';
+  $('rank').hidden=view==='regras'||view==='enviar';
+  $('regras').hidden=view!=='regras';$('enviar').hidden=view!=='enviar';
   const abertos=[...document.querySelectorAll('#rank details[open]')].map(e=>e.dataset.id);
   const l=pessoas.filter(x=>view==='geral'||x.grupo===view).map(x=>({...x,r:calc(x)}))
     .sort((a,b)=>(b.r.total??-1e9)-(a.r.total??-1e9)||a.nome.localeCompare(b.nome));
@@ -122,21 +126,22 @@ function montar(texto){
   const [cab,...linhas]=lerCSV(texto),chaves=cab.map(simples);
   const fixas=['nome','grupo','idade','altura','objetivo','data'];
   medidas=cab.map((nome,i)=>({id:chaves[i],nome:nome.trim(),d:/abdom|cintura|\(-\)/.test(chaves[i])?'d':'a'}))
-    .filter(m=>m.id&&!fixas.includes(m.id)&&!m.id.startsWith('peso'));
+    .filter(m=>m.id&&!fixas.includes(m.id)&&!/^(carimbo|timestamp|endereco|e-?mail)/.test(m.id)&&!m.id.startsWith('peso'));
   const ip=chaves.findIndex(k=>k.startsWith('peso')),mapa={};let ignoradas=0;
   for(const l of linhas){
     const v=k=>(l[chaves.indexOf(k)]||'').trim(),nome=v('nome');if(!nome)continue;
     const data=iso(v('data'));if(!data){ignoradas++;continue}
     const x=mapa[simples(nome)]||={id:simples(nome),nome,grupo:'perda',p:{}};
-    if(v('grupo'))x.grupo=/hiper|ganh/.test(simples(v('grupo')))?'ganho':'perda';
-    for(const k of ['idade','objetivo'])if(v(k))x[k]=v(k);
-    if(num(v('altura')))x.altura=num(v('altura'));
+    if(v('grupo')&&!x.temGrupo&&(x.temGrupo=true))x.grupo=/hiper|ganh/.test(simples(v('grupo')))?'ganho':'perda';
+    for(const k of ['idade','objetivo'])if(v(k))x[k]||=v(k);
+    if(num(v('altura')))x.altura||=num(v('altura'));
     const reg=x.p[data]||={};
-    if(num(l[ip]||''))reg.peso=num(l[ip]);
-    for(const m of medidas){const n=num(v(m.id));if(n)reg[m.id]=n}
+    if(num(l[ip]||''))reg.peso||=num(l[ip]);
+    for(const m of medidas){const n=num(v(m.id));if(n)reg[m.id]||=n}
   }
   pessoas=Object.values(mapa);return ignoradas;
 }
+if(FORM_URL){const f=document.createElement('iframe');f.src=FORM_URL;f.title='Enviar medidas';f.style.cssText='width:100%;height:1400px;border:0';$('form').replaceChildren(f)}
 render();
 (async()=>{
   if(!CSV_URL){$('msg').textContent='Falta colocar o link da planilha no index.html.';return}
