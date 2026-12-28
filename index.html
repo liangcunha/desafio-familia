@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quem perde ganha</title>
 <meta name="claude:search" content="Ranking de um desafio em família de três meses, com grupos de perda de peso e hipertrofia. O organizador registra pesagens e medidas e o placar é calculado. Visual de pista de corrida.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef1f9;--card:#fff;--ink:#17204a;--mut:#586088;--line:#d5daec;--ac:#3346d3;--perda:#d9482b;--ganho:#08806f}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12172f;--card:#1b2242;--ink:#eef0ff;--mut:#a7aed3;--line:#323b66;--ac:#8c9bff;--perda:#ff8467;--ganho:#3fd0b8}}
@@ -36,6 +36,19 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .scroll{overflow-x:auto}
 #msg{font-weight:600;min-height:1.5em}
 [hidden]{display:none!important}
+/* tema academia */
+:root,:root[data-theme]{color-scheme:dark;--bg:#0c1017;--card:#151c28;--ink:#f1f5fb;--mut:#93a1b8;--line:#2a3649;--ac:#27e0ff;--perda:#ff6a2b;--ganho:#27e0ff}
+body{font-family:Barlow,system-ui,sans-serif;background:linear-gradient(#27e0ff0d 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,#27e0ff0d 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:0}
+h1{font-size:clamp(4rem,19vw,8rem);line-height:.86;padding-bottom:18px;border-bottom:8px solid;border-image:linear-gradient(90deg,var(--perda) 50%,var(--ac) 50%) 1}
+h2{font-size:2rem}
+#nav button{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;border-radius:4px;transform:skewX(-8deg)}
+#nav button[aria-pressed=true]{box-shadow:0 0 18px #27e0ff80}
+details,.box{border-radius:4px;border-left:5px solid var(--c,var(--ac))}
+summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
+.lane{height:18px;border-radius:2px;transform:skewX(-20deg);background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 14px)}
+.lane i{border-radius:0;box-shadow:0 0 14px var(--c)}
+#form{padding:0;overflow:hidden;background:#fff;color:#111}
 </style>
 </head>
 <body>
@@ -61,7 +74,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const META={perda:{peso:8,med:5},ganho:{peso:3,med:3}};
 // Cole aqui o link CSV da planilha publicada:
 // Cole aqui o link do formulário (o que vem no código de incorporar, com embedded=true):
-const FORM_URL='';
+const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSfD9PraK3ZYQCoURaXqH4T1FWQYATBtg4TR_FgdlGZMHcMuDQ/viewform?embedded=true';
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRut_RM7RpVLyhPTQgjFXeekVIE982JZRX7_7HRaqfZc04czQRJkGP9M-quaeYy2lkQ6osjcBguhqzL/pub?gid=305539341&single=true&output=csv';
 let pessoas=[],medidas=[],view='geral',pronto={p:false};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>0?n:null};
