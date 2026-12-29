@@ -63,7 +63,8 @@ summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
 <button data-v="geral" aria-pressed="true">Ranking geral</button>
 <button data-v="perda">Perda de peso</button>
 <button data-v="ganho">Hipertrofia</button>
-<button data-v="regras">Como pontua</button>
+<button data-v="regras">Como calculamos</button>
+<button data-v="cardapio">Cardápio</button>
 <button data-v="dicas">Dicas</button>
 <button data-v="enviar">Enviar medidas</button>
 </nav>
@@ -84,6 +85,10 @@ summary .top{font:600 1.35rem 'Barlow Condensed',sans-serif}
 <div class="box" style="--c:var(--ganho)"><b>Coma um pouco mais do que gasta</b> e mire em 1,6 a 2,2 g de proteína por kg.</div>
 <div class="box" style="--c:var(--ganho)"><b>Creatina (3 a 5 g por dia)</b> tem bons estudos, mas é opcional. Quem tem problema nos rins deve consultar um médico antes.</div>
 <p class="mut">Dicas gerais, que não substituem médico ou nutricionista.</p></section>
+<section id="cardapio" hidden><h2>Cardápio da semana</h2><p>Sugestão simples para se inspirar. Troque o que quiser por algo parecido.</p><details><summary class="top">Segunda</summary><p><b>☕ Café da manhã:</b> 2 ovos mexidos, 1 fatia de melão, café preto sem açúcar</p><p><b>🍎 Lanche da manhã:</b> 1 banana e castanhas</p><p><b>🍽️ Almoço:</b> Frango grelhado, arroz, feijão e salada</p><p><b>🥪 Lanche da tarde:</b> Iogurte natural</p><p><b>🌙 Jantar:</b> Cuscuz com 2 ovos e salada</p></details><details><summary class="top">Terça</summary><p><b>☕ Café da manhã:</b> Tapioca com queijo coalho e 1 ovo, café</p><p><b>🍎 Lanche da manhã:</b> 1 maçã</p><p><b>🍽️ Almoço:</b> Peixe assado, macaxeira cozida e legumes</p><p><b>🥪 Lanche da tarde:</b> Iogurte com aveia</p><p><b>🌙 Jantar:</b> Omelete com tomate e cebola, salada</p></details><details><summary class="top">Quarta</summary><p><b>☕ Café da manhã:</b> Cuscuz com ovo, mamão, café</p><p><b>🍎 Lanche da manhã:</b> Mix de castanhas</p><p><b>🍽️ Almoço:</b> Carne magra, arroz integral, feijão verde e salada</p><p><b>🥪 Lanche da tarde:</b> 1 banana</p><p><b>🌙 Jantar:</b> Sopa de legumes com frango</p></details><details><summary class="top">Quinta</summary><p><b>☕ Café da manhã:</b> Iogurte natural, aveia e banana</p><p><b>🍎 Lanche da manhã:</b> 1 ovo cozido e 1 fruta</p><p><b>🍽️ Almoço:</b> Frango ensopado, batata-doce e salada</p><p><b>🥪 Lanche da tarde:</b> Queijo branco e melancia</p><p><b>🌙 Jantar:</b> Tapioca com frango desfiado</p></details><details><summary class="top">Sexta</summary><p><b>☕ Café da manhã:</b> 2 ovos, 1 fatia de pão integral, café</p><p><b>🍎 Lanche da manhã:</b> 1 laranja</p><p><b>🍽️ Almoço:</b> Peixe, arroz, feijão e legumes</p><p><b>🥪 Lanche da tarde:</b> Iogurte natural</p><p><b>🌙 Jantar:</b> Salada completa com atum e ovo</p></details><details><summary class="top">Sábado</summary><p><b>☕ Café da manhã:</b> Tapioca com ovo, mamão, café</p><p><b>🍎 Lanche da manhã:</b> 1 fruta</p><p><b>🍽️ Almoço:</b> Frango grelhado, macarrão integral e salada</p><p><b>🥪 Lanche da tarde:</b> Castanhas</p><p><b>🌙 Jantar:</b> <b>Refeição livre 🎉</b> Escolha o que gosta e aproveite sem exagerar. No domingo, segue o plano.</p></details><details><summary class="top">Domingo</summary><p><b>☕ Café da manhã:</b> Cuscuz com queijo e ovo, café</p><p><b>🍎 Lanche da manhã:</b> Salada de frutas</p><p><b>🍽️ Almoço:</b> Carne magra ou frango assado, arroz, feijão e salada</p><p><b>🥪 Lanche da tarde:</b> Iogurte natural</p><p><b>🌙 Jantar:</b> Caldo de feijão ou de frango e 1 ovo</p></details><div class="box"><b>Perda de peso:</b> metade do prato de salada e legumes, um quarto de proteína, um quarto de arroz, feijão ou raiz.</div>
+<div class="box" style="--c:var(--ganho)"><b>Hipertrofia:</b> porções maiores de arroz, raízes e proteína, e uma ceia com iogurte ou ovos.</div>
+<div class="box"><b>Outros lanches:</b> fruta, ovo cozido, iogurte natural, queijo branco, pipoca sem manteiga. Beba água ao longo do dia.</div>
+<p class="mut">Não é uma dieta prescrita. Quem tem diabetes, pressão alta, doença nos rins, alergia, está grávida ou amamentando deve procurar um nutricionista.</p></section>
 <section id="enviar" hidden><h2>Enviar medidas</h2><p class="mut">Envie uma vez por pesagem. Para corrigir, fale com o organizador. O ranking pode levar alguns minutos para atualizar.</p><div id="form" class="box">O formulário ainda não foi configurado.</div></section>
 </main>
 <script>
@@ -125,9 +130,15 @@ function sugestao(x,datas){
   const basal=`<div><small>🔥 Metabolismo basal</small><b>${tmb?tmb.toLocaleString('pt-BR')+' kcal':'-'}</b>${tmb?'':'<small>Falta gênero, idade ou altura</small>'}</div>`;
   return `<div class="sug"><div><small>💧 Água por dia</small><b>${fmt(Math.min(4,peso*.035))} L</b></div><div><small>🍗 Proteína por dia</small><b>${Math.round(ref*a)} a ${Math.round(ref*b)} g</b></div>${basal}</div><p class="mut">O metabolismo basal é o gasto em repouso, não uma meta de dieta. Estimativa geral. Quem tem doença nos rins ou no coração, ou está grávida ou amamentando, deve seguir a orientação médica.</p>`;
 }
+const MEMO=`<h2>Memória de cálculo</h2><div class="box">
+<p><b>Água:</b> peso × 35 ml, até 4 L. Ex.: 80 kg = 2,8 L.</p>
+<p><b>Proteína:</b> peso × 1,2 a 1,6 g na perda de peso, ou × 1,6 a 2,2 g na hipertrofia. Ex.: 80 kg na perda = 96 a 128 g. Com IMC (peso ÷ altura²) de 30 ou mais, usamos o peso equivalente a IMC 25.</p>
+<p><b>Metabolismo basal (Mifflin-St Jeor):</b> 10 × peso + 6,25 × altura em cm − 5 × idade, somando 5 (homem) ou subtraindo 161 (mulher). Ex.: mulher, 80 kg, 1,65 m, 30 anos = 1.520 kcal.</p>
+<p><b>Pontos:</b> variação (%) = (último − primeiro) ÷ primeiro × 100. Divida pela meta e multiplique por 100. Ex.: perder 4% do peso, com meta de 8%, vale 50 pontos de peso.</p>
+<p class="mut">Usamos sempre o último peso informado. Os valores são estimativas.</p></div>`;
 function render(){
-  $('rank').hidden=view==='regras'||view==='enviar'||view==='dicas';
-  $('regras').hidden=view!=='regras';$('enviar').hidden=view!=='enviar';$('dicas').hidden=view!=='dicas';
+  $('rank').hidden=view==='regras'||view==='enviar'||view==='cardapio'||view==='dicas';
+  $('regras').hidden=view!=='regras';$('enviar').hidden=view!=='enviar';$('cardapio').hidden=view!=='cardapio';$('dicas').hidden=view!=='dicas';
   const abertos=[...document.querySelectorAll('#rank details[open]')].map(e=>e.dataset.id);
   const l=pessoas.filter(x=>view==='geral'||x.grupo===view).map(x=>({...x,r:calc(x)}))
     .sort((a,b)=>(b.r.total??-1e9)-(a.r.total??-1e9)||a.nome.localeCompare(b.nome));
@@ -149,7 +160,7 @@ ${x.r.datas.map(d=>`<tr><td>${esc(br(d))}</td>${cols.map(c=>`<td>${x.p[d][c.id]!
 <p><b>100 pontos = meta de 3 meses.</b> Perda de peso: ${META.perda.peso}% a menos no peso e ${META.perda.med}% nas medidas. Hipertrofia: ${META.ganho.peso}% a mais no peso e ${META.ganho.med}% nas medidas. A meta da hipertrofia é menor porque ganhar músculo é mais lento.</p>
 <p>A nota é metade peso e metade a média das medidas. Andar na direção contrária tira pontos. Cada parte vale no máximo 150, para ninguém precisar exagerar.</p>
 <p>O campeão é quem tiver mais pontos no ranking geral.</p></div>
-<p class="mut">Saúde em primeiro lugar: nada de dieta radical ou desidratação para a pesagem. Crianças, gestantes e quem tem problema de saúde devem falar com um médico antes, e crianças não precisam competir por peso.</p>`;
+<p class="mut">Saúde em primeiro lugar: nada de dieta radical ou desidratação para a pesagem. Crianças, gestantes e quem tem problema de saúde devem falar com um médico antes, e crianças não precisam competir por peso.</p>`+MEMO;
 }
 
 $('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;view=v;
